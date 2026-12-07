@@ -86,10 +86,11 @@ JOIN Cajero ca ON ca.Rut_Cajero = v.Rut_Cajero
 GROUP BY ca.Nombre, v.Fecha_Pago
 ORDER BY v.Fecha_Pago, ca.Nombre;
 
--- Reporte 4. Lista los productos con menos de 30 unidades o que vencen antes de fin de año.
+-- Reporte 4. Lista los productos con 20 unidades o menos o que vencen dentro de 60 dias desde la fecha de consulta (10/10/2026).
+-- Son los mismos umbrales de la vista v_stock_critico.
 SELECT ID_Producto, Nombre_Producto, Stock, Fecha_Vencimiento
 FROM Producto
-WHERE Stock < 30 OR Fecha_Vencimiento <= '2026-12-31'
+WHERE Stock <= 20 OR Fecha_Vencimiento <= DATE_ADD('2026-10-10', INTERVAL 60 DAY)
 ORDER BY Fecha_Vencimiento;
 
 -- Reporte 5. Muestra cuántas veces se cobró cada prestación y cuánto ingreso generó, de mayor a menor.
