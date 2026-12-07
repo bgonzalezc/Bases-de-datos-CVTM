@@ -1,311 +1,305 @@
-# Álgebra Relacional - CVTM
-
-## Introducción
-
-El álgebra relacional es un lenguaje formal para manipular relaciones (tablas) en bases de datos relacionales. Este documento presenta consultas en notación de álgebra relacional que corresponden a los procesos definidos en los requerimientos funcionales del sistema CVTM.
-
-## Operaciones de Álgebra Relacional Utilizadas
+> Fuente: Solemne 1 corregida (Parte I del compendio de la Solemne 3).
 
-- **Selección (σ)**: Filtrar filas que cumplen una condición
-- **Proyección (π)**: Seleccionar columnas específicas
-- **Unión (∪)**: Combinar resultados de dos consultas
-- **Diferencia (-)**: Restar resultados
-- **Producto cartesiano (×)**: Combinar todas las filas de dos relaciones
-- **Join (⋈)**: Combinar filas relacionadas
-- **Renombrar (ρ)**: Cambiar el nombre de una relación o atributo
-- **Agrupación (γ)**: Agrupar filas por uno o más atributos
+## VII. Álgebra relacional
 
-## Consultas de Álgebra Relacional por Proceso
-
-### Proceso RF-01: Gestión de Clientes
-
-#### 1. Listar todos los clientes con sus mascotas
-π Nombre_Cliente, Rut_Cliente, Nombre_Mascota, ID_Mascota (
-Cliente ⋈ (Rut_Cliente=Rut_Cliente) Mascota
-)
-
-**Explicación:**
-- Join entre Cliente y Mascota usando Rut_Cliente
-- Proyección de los atributos relevantes
-
-#### 2. Encontrar clientes sin mascotas
-π Nombre, Rut_Cliente (Cliente) -
-π Nombre, Rut_Cliente (
-Cliente ⋈ (Rut_Cliente=Rut_Cliente) Mascota
-)
-
-**Explicación:**
-- Diferencia entre todos los clientes y los clientes que tienen mascotas
-
----
-
-### Proceso RF-02: Gestión de Mascotas
-
-#### 3. Listar todas las mascotas con su dueño
-π ID_Mascota, Nombre_Mascota, Especie, Raza, Nombre_Cliente (
-Mascota ⋈ (Rut_Cliente=Rut_Cliente) Cliente
-)
-
-#### 4. Encontrar mascotas que nunca han tenido una cita
-π ID_Mascota, Nombre (Mascota) -
-π ID_Mascota, Nombre (
-Mascota ⋈ (ID_Mascota=ID_Mascota) Cita
-)
-
-#### 5. Obtener el historial completo de responsables de una mascota
-π ID_Mascota, Nombre_Mascota, Nombre_Cliente, Fecha_Inicio, Fecha_Fin (
-(Mascota ⋈ (ID_Mascota=ID_Mascota) Historial_Responsable)
-⋈ (Rut_Cliente=Rut_Cliente) Cliente
-)
-
----
-
-### Proceso RF-03: Gestión de Veterinarios
-
-#### 6. Listar veterinarios con su especialidad y número de citas atendidas
-γ[Rut_Veterinario, Nombre, Especialidad, COUNT(*) AS Citas_Atendidas] (
-σ Estado='atendida' (Cita) ⋈ (Rut_Veterinario=Rut_Veterinario) Veterinario
-)
-
-**Explicación:**
-- Selección de citas con estado 'atendida'
-- Join con Veterinario
-- Agrupación por veterinario con conteo de citas
-
-#### 7. Encontrar veterinarios que no tienen citas agendadas
-π Nombre, Especialidad (Veterinario) -
-π Nombre, Especialidad (
-Veterinario ⋈ (Rut_Veterinario=Rut_Veterinario) Cita
-)
-
----
-### Proceso RF-04: Gestión de Citas
-
-#### 8. Listar todas las citas con información de mascota, cliente y veterinario
-π N_Cita, Fecha_Hora, Estado, Nombre_Mascota, Nombre_Cliente, Nombre_Veterinario (
-((Cita ⋈ (ID_Mascota=ID_Mascota) Mascota)
-⋈ (Rut_Cliente=Rut_Cliente) Cliente)
-⋈ (Rut_Veterinario=Rut_Veterinario) Veterinario
-)
-
-#### 9. Encontrar citas del día de hoy
-σ Fecha_Hora = TODAY() (
-π N_Cita, Fecha_Hora, Estado, ID_Mascota, Rut_Veterinario (Cita)
-)
-
-**Nota**: TODAY() es una función que representa la fecha actual.
-
-#### 10. Listar citas por veterinario ordenadas por fecha
-τ Fecha_Hora (
-π N_Cita, Fecha_Hora, Estado, Nombre_Veterinario (
-Cita ⋈ (Rut_Veterinario=Rut_Veterinario) Veterinario
-)
-)
-
-**Explicación:** τ es el operador de ordenamiento (sort).
-
----
-### Proceso RF-05: Gestión de Fichas Médicas
-
-#### 11. Listar todas las fichas médicas con información de la mascota y el veterinario
-π ID_Ficha, Diagnostico, Fecha_Registro, Nombre_Mascota, Nombre_Veterinario (
-((Ficha_Medica ⋈ (N_Cita=N_Cita) Cita)
-⋈ (ID_Mascota=ID_Mascota) Mascota)
-⋈ (Rut_Veterinario=Rut_Veterinario) Veterinario
-)
-
-#### 12. Encontrar fichas médicas por diagnóstico
-σ Diagnostico = 'Dermatitis' (
-π ID_Ficha, Diagnostico, Tratamiento, Fecha_Registro, N_Cita (
-Ficha_Medica
-)
-)
-
-#### 13. Listar el historial médico completo de una mascota
-π ID_Ficha, Diagnostico, Tratamiento, Fecha_Registro, Nombre_Veterinario (
-((Ficha_Medica ⋈ (N_Cita=N_Cita) Cita)
-⋈ (Rut_Veterinario=Rut_Veterinario) Veterinario)
-⋈ (ID_Mascota=ID_Mascota) (σ ID_Mascota = MASCOTA_ID (Mascota))
-)
-
-**Explicación**: MASCOTA_ID es un parámetro que identifica la mascota específica.
-
----
-### Proceso RF-06: Gestión de Productos
-
-#### 14. Listar productos con stock bajo (menos de 10 unidades)
-σ Stock < 10 (
-π ID_Producto, Nombre_Producto, Stock, Precio_Unitario (Producto)
-)
-
-#### 15. Encontrar productos por proveedor
-π Nombre_Producto, Precio_Unitario, Stock, Nombre_Proveedor (
-Producto ⋈ (Rut_Proveedor=Rut_Proveedor) Proveedor
-)
-
-#### 16. Listar productos vencidos o por vencer (en los próximos 30 días)
-σ Fecha_Vencimiento ≤ TODAY() + 30 (
-π ID_Producto, Nombre_Producto, Fecha_Vencimiento, Stock (Producto)
-)
-
----
-### Proceso RF-07: Gestión de Proveedores
-
-#### 17. Listar proveedores con sus productos
-π Nombre_Proveedor, Telefono, Nombre_Producto, Precio_Unitario, Stock (
-Proveedor ⋈ (Rut_Proveedor=Rut_Proveedor) Producto
-)
-
-#### 18. Encontrar proveedores que no han suministrado productos
-π Nombre_Proveedor, Telefono (Proveedor) -
-π Nombre_Proveedor, Telefono (
-Proveedor ⋈ (Rut_Proveedor=Rut_Proveedor) Producto
-)
-
----
-### Proceso RF-08: Gestión de Prestaciones
-
-#### 19. Listar todas las prestaciones ordenadas por precio
-τ Precio DESC (
-π ID_Prestacion, Nombre_Prestacion, Precio, Duracion_Min (Prestacion)
-)
-
-#### 20. Encontrar prestaciones por duración
-σ Duracion_Min > 30 (
-π Nombre_Prestacion, Descripcion, Duracion_Min (Prestacion)
-)
-
----
-### Proceso RF-09: Gestión de Ventas
-
-#### 21. Listar ventas con detalles de productos y prestaciones
--- Ventas con productos
-π ID_Venta, Fecha_Pago, Monto_Venta, Nombre_Producto, Cantidad, Subtotal (
-(Venta ⋈ (ID_Venta=ID_Venta) Detalle_Venta)
-⋈ (ID_Producto=ID_Producto) Producto
-)
-∪
--- Ventas con prestaciones
-π ID_Venta, Fecha_Pago, Monto_Venta, Nombre_Prestacion, Cantidad, Subtotal (
-(Venta ⋈ (ID_Venta=ID_Venta) Detalle_Prestacion)
-⋈ (ID_Prestacion=ID_Prestacion) Prestacion
-)
-
-**Explicación**: Unión de ventas con productos y ventas con prestaciones.
-
-#### 22. Encontrar ventas por cajero
-π Nombre_Cajero, COUNT() AS Total_Ventas, SUM(Monto_Venta) AS Monto_Total (
-γ[Rut_Cajero, Nombre, COUNT() AS Total_Ventas, SUM(Monto_Venta) AS Monto_Total] (
-Venta ⋈ (Rut_Cajero=Rut_Cajero) Cajero
-)
-)
-
-#### 23. Listar ventas por cliente (ordenadas por monto descendente)
-τ Monto_Total DESC (
-π Nombre_Cliente, COUNT() AS Total_Compras, SUM(Monto_Venta) AS Monto_Total (
-γ[Rut_Cliente, Nombre, COUNT() AS Total_Compras, SUM(Monto_Venta) AS Monto_Total] (
-Venta ⋈ (Rut_Cliente=Rut_Cliente) Cliente
-)
-)
-)
-
----
-### Proceso RF-10: Reportes de Gestión
-
-#### 24. Reporte de citas por veterinario (conteos por estado)
-γ[Nombre_Veterinario, Estado, COUNT(*) AS Total] (
-(Cita ⋈ (Rut_Veterinario=Rut_Veterinario) Veterinario)
-)
-
-#### 25. Reporte de ventas por período
-γ[Fecha_Pago, COUNT(*) AS Total_Ventas, SUM(Monto_Venta) AS Ingresos] (
-σ Fecha_Pago ≥ FECHA_INICIO AND Fecha_Pago ≤ FECHA_FIN (Venta)
-)
-
-**Explicación**: FECHA_INICIO y FECHA_FIN son parámetros del reporte.
-
-#### 26. Reporte de productos más vendidos
-τ Cantidad_Total DESC (
-π Nombre_Producto, SUM(Cantidad) AS Cantidad_Total (
-γ[ID_Producto, SUM(Cantidad) AS Cantidad_Total] (
-Detalle_Venta
-) ⋈ (ID_Producto=ID_Producto) Producto
-)
-)
-
-#### 27. Reporte de ingresos por prestaciones
-τ Ingresos_Totales DESC (
-π Nombre_Prestacion, SUM(Subtotal) AS Ingresos_Totales (
-γ[ID_Prestacion, SUM(Subtotal) AS Ingresos_Totales] (
-Detalle_Prestacion
-) ⋈ (ID_Prestacion=ID_Prestacion) Prestacion
-)
-)
-
-#### 28. Reporte de stock actual por producto
-π Nombre_Producto, Stock, Precio_Unitario, Nombre_Proveedor (
-Producto ⋈ (Rut_Proveedor=Rut_Proveedor) Proveedor
-)
-
-#### 29. Reporte de fichas médicas por diagnóstico
-γ[Diagnostico, COUNT(*) AS Total, AVG(DATEDIFF(Fecha_Registro, Fecha_Nacimiento)) AS Edad_Promedio] (
-(Ficha_Medica ⋈ (N_Cita=N_Cita) Cita)
-⋈ (ID_Mascota=ID_Mascota) Mascota
-)
-
-**Explicación**: Calcula el número de fichas por diagnóstico y la edad promedio de las mascotas.
-
-#### 30. Reporte de movimientos de inventario por producto
-γ[Nombre_Producto, Tipo_Movimiento, SUM(Cantidad) AS Total_Cantidad] (
-(Inventario ⋈ (ID_Producto=ID_Producto) Producto)
-)
-
----
-## Correspondencia con Reglas de Negocio
-
-Las consultas de álgebra relacional implementan las siguientes reglas de negocio:
-
-1. **R1 - Unicidad de RUT**: Las claves primarias garantizan la unicidad
-2. **R2 - Mascota - Cliente**: El join entre Mascota y Cliente implementa esta relación
-3. **R3 - Cita - Veterinario**: La restricción de unicidad en (Rut_Veterinario, Bloque_Activo) se implementa en la consulta 8
-4. **R4 - Cita - Ficha Médica**: La relación 1:0..1 se refleja en las consultas de fichas médicas
-5. **R5 - Venta - Detalles**: Las consultas 21, 22, 23 implementan esta relación
-6. **R6 - Inventario**: Las consultas de inventario reflejan los tipos de movimiento
-7. **R7 - Stock**: La consulta 14 identifica productos con stock bajo
-8. **R8 - Precios**: Las consultas de productos y prestaciones garantizan precios no negativos
-9. **R9 - Fechas**: Las consultas de historial de responsables respetan la restricción de fechas
-
-## Notación Adicional
-
-- **σ**: Selección (WHERE)
-- **π**: Proyección (SELECT)
-- **⋈**: Join natural (INNER JOIN)
-- **×**: Producto cartesiano (CROSS JOIN)
-- **∪**: Unión (UNION)
-- **−**: Diferencia (EXCEPT/MINUS)
-- **γ**: Agrupación (GROUP BY)
-- **τ**: Ordenamiento (ORDER BY)
-- **ρ**: Renombrar (AS)
-
-## Conversión a SQL
-
-Todas estas consultas de álgebra relacional pueden ser convertidas directamente a SQL. Ejemplo:
-
-**Álgebra Relacional:**
-π Nombre, Especialidad (Veterinario)
-
-**SQL:**
-```sql
-SELECT Nombre, Especialidad FROM Veterinario;
-Álgebra Relacional:
-
-σ Stock < 10 (Producto)
-SQL:
-
-SELECT * FROM Producto WHERE Stock < 10;
-Álgebra Relacional:
-
-Cita ⋈ (ID_Mascota=ID_Mascota) Mascota
-SQL:
-
-SELECT * FROM Cita INNER JOIN Mascota ON Cita.ID_Mascota = Mascota.ID_Mascota;
+### A. Notación
+
+Se usa la notación estándar del álgebra relacional y sus operadores extendidos de agregación y ordenamiento [5], [6].
+
+**TABLA 28.** NOTACIÓN DE ÁLGEBRA RELACIONAL
+
+| **Operador** | **Símbolo** | **Significado** |
+|---|---|---|
+| Selección | σ<sub>condición</sub>(R) | Filas de R que cumplen la condición. |
+| Proyección | π<sub>atributos</sub>(R) | Columnas indicadas de R, sin duplicados. |
+| Reunión theta | R ⋈<sub>θ</sub> S | Pares de filas de R y S que cumplen la condición θ. |
+| Unión / diferencia | R ∪ S, R − S | Requieren relaciones compatibles (mismos atributos y dominios). |
+| Renombrar | ρ<sub>T(A1, …, An)</sub>(R) | Cambia el nombre de la relación o de sus atributos. |
+| Agregación | <sub>G</sub>γ<sub>F(A)</sub>(R) | Agrupa por G y aplica la función F (SUM, COUNT). |
+| Ordenamiento | τ<sub>A ↓</sub>(R) | Ordena por A en forma descendente (operador extendido). |
+| Asignación | T ← expresión | Guarda un resultado intermedio. |
+
+Todas las reuniones se escriben como **reuniones theta con la condición explícita** (llave foránea = llave primaria). No se usa la reunión natural porque varias tablas comparten nombres de atributos que no representan la misma relación: Mascota, Cliente, Veterinario y Cajero tienen un atributo Nombre, y Cliente y Proveedor tienen Telefono y Correo_Electronico. Por ejemplo, Mascota ⋈ Cliente con reunión natural igualaría también Mascota.Nombre = Cliente.Nombre y, con los datos de prueba, devuelve 0 filas en vez de 3.
+
+### B. Consultas por proceso
+
+Cada proceso del negocio (sección IV.B) tiene al menos una consulta. Para cada una se indica el proceso, el requerimiento, la regla de negocio que la respalda, la pregunta, la expresión y el resultado. Los resultados se obtuvieron ejecutando la traducción SQL directa de cada expresión sobre los 42 datos de prueba de la Solemne 2 (script verificacion/verificar_algebra.py del repositorio).
+
+**TABLA 29.** COBERTURA DE PROCESOS CON ÁLGEBRA RELACIONAL
+
+| **Proceso** | **Consultas** | **Operadores usados** |
+|---|---|---|
+| P1. Clientes y mascotas | Q2, Q3 | σ, π, ⋈θ |
+| P2. Citas | Q4, Q5 | σ, π, ⋈θ, − |
+| P3. Atención clínica | Q1, Q6 | σ, π, ⋈θ |
+| P4. Inventario y abastecimiento | Q7, Q8 | σ con ∨, π, ⋈θ |
+| P5. Ventas y pagos | Q9, Q10, Q13 | σ, π, ⋈θ, γ, ρ |
+| P6. Administración | Q11, Q12 | ∪, ρ, γ, τ |
+
+#### Q1. Historial clínico de una mascota
+
+**Proceso / RF / regla:** P3. Atención clínica · RF-04 · RN-09
+
+**Pregunta:** ¿Qué atenciones tuvo Max (ID_Mascota = 1), con qué diagnóstico y tratamiento, y quién firmó cada ficha?
+
+**Expresión:**
+
+π<sub>Mascota.Nombre, Cita.Fecha_Hora, Ficha_Medica.Diagnostico, Ficha_Medica.Tratamiento, Veterinario.Nombre</sub> (
+
+( ( σ<sub>Mascota.ID_Mascota = 1</sub>(Mascota) ⋈<sub>Mascota.ID_Mascota = Cita.ID_Mascota</sub> Cita )
+
+⋈<sub>Cita.N_Cita = Ficha_Medica.N_Cita</sub> Ficha_Medica )
+
+⋈<sub>Ficha_Medica.Rut_Veterinario = Veterinario.Rut_Veterinario</sub> Veterinario )
+
+*La reunión con Veterinario usa el veterinario que firma la ficha (Ficha_Medica.Rut_Veterinario), no el de la cita.*
+
+| **Mascota** | **Fecha_Hora** | **Diagnóstico** | **Tratamiento** | **Veterinario** |
+|---|---|---|---|---|
+| Max | 2026-10-10 10:00 | Dermatitis alérgica por pulgas | Antiparasitario externo y baño medicinal | Dra. Camila Rojas Fuentes |
+
+#### Q2. Cliente y sus mascotas
+
+**Proceso / RF / regla:** P1. Clientes y mascotas · RF-01, RF-02 · RN-01
+
+**Pregunta:** ¿Qué mascotas tiene a su cargo el cliente 15.420.311-8 y cuál es su teléfono?
+
+**Expresión:**
+
+π<sub>Cliente.Rut_Cliente, Cliente.Nombre, Cliente.Telefono, Mascota.Nombre, Mascota.Especie</sub> (
+
+σ<sub>Cliente.Rut_Cliente = '15.420.311-8'</sub>(Cliente) ⋈<sub>Cliente.Rut_Cliente = Mascota.Rut_Cliente</sub> Mascota )
+
+| **Rut_Cliente** | **Cliente** | **Teléfono** | **Mascota** | **Especie** |
+|---|---|---|---|---|
+| 15.420.311-8 | Carlos Mendoza Silva | +56911223344 | Max | Canino |
+
+#### Q3. Historial de responsables de una mascota
+
+**Proceso / RF / regla:** P1. Clientes y mascotas · RF-02 · RN-02, RN-03
+
+**Pregunta:** ¿Quiénes han sido responsables de Max y en qué período?
+
+**Expresión:**
+
+π<sub>Mascota.Nombre, Cliente.Nombre, Historial_Responsable.Fecha_Inicio, Historial_Responsable.Fecha_Fin</sub> (
+
+( σ<sub>Historial_Responsable.ID_Mascota = 1</sub>(Historial_Responsable)
+
+⋈<sub>Historial_Responsable.ID_Mascota = Mascota.ID_Mascota</sub> Mascota )
+
+⋈<sub>Historial_Responsable.Rut_Cliente = Cliente.Rut_Cliente</sub> Cliente )
+
+*Fecha_Fin nula indica el período vigente. Con los datos de prueba Max tuvo un solo responsable.*
+
+| **Mascota** | **Responsable** | **Fecha_Inicio** | **Fecha_Fin** |
+|---|---|---|---|
+| Max | Carlos Mendoza Silva | 2021-04-15 | NULL (vigente) |
+
+#### Q4. Citas de una fecha
+
+**Proceso / RF / regla:** P2. Citas · RF-03 · RN-08
+
+**Pregunta:** ¿Qué citas hay el 10/10/2026, de qué mascota y cliente, y con qué veterinario?
+
+**Expresión:**
+
+π<sub>Cita.N_Cita, Cita.Fecha_Hora, Cita.Estado, Mascota.Nombre, Cliente.Nombre, Veterinario.Nombre</sub> (
+
+( ( σ<sub>Cita.Fecha_Hora ≥ '2026-10-10 00:00' ∧ Cita.Fecha_Hora < '2026-10-11 00:00'</sub>(Cita)
+
+⋈<sub>Cita.ID_Mascota = Mascota.ID_Mascota</sub> Mascota )
+
+⋈<sub>Mascota.Rut_Cliente = Cliente.Rut_Cliente</sub> Cliente )
+
+⋈<sub>Cita.Rut_Veterinario = Veterinario.Rut_Veterinario</sub> Veterinario )
+
+| **N_Cita** | **Fecha_Hora** | **Estado** | **Mascota** | **Cliente** | **Veterinario** |
+|---|---|---|---|---|---|
+| 1 | 2026-10-10 10:00 | atendida | Max | Carlos Mendoza Silva | Dra. Camila Rojas Fuentes |
+| 2 | 2026-10-10 11:30 | atendida | Luna | Valentina Silva Castro | Dra. Camila Rojas Fuentes |
+
+#### Q5. Veterinarios disponibles en un bloque
+
+**Proceso / RF / regla:** P2. Citas · RF-03 · RN-05
+
+**Pregunta:** ¿Qué veterinarios están libres el 10/10/2026 a las 10:00?
+
+**Expresión:**
+
+π<sub>Rut_Veterinario</sub>(Veterinario)
+
+− π<sub>Rut_Veterinario</sub>( σ<sub>Fecha_Hora = '2026-10-10 10:00' ∧ Estado ≠ 'cancelada' ∧ Estado ≠ 'ausente'</sub>(Cita) )
+
+*La diferencia de conjuntos resta a los veterinarios con una cita activa en ese bloque. Es la misma condición que define Bloque_Activo.*
+
+| **Rut_Veterinario libre** |
+|---|
+| 13.987.654-2 (Dra. Beatriz Soto Lagos) |
+| 16.234.567-8 (Dr. Felipe Navarro Toro) |
+
+#### Q6. Atenciones firmadas por un veterinario
+
+**Proceso / RF / regla:** P3. Atención clínica · RF-04, RF-05 · RN-12
+
+**Pregunta:** ¿Qué fichas firmó la Dra. Camila Rojas (14.890.123-4) y de qué mascotas?
+
+**Expresión:**
+
+π<sub>Ficha_Medica.Fecha_Registro, Mascota.Nombre, Ficha_Medica.Diagnostico, Ficha_Medica.Tratamiento</sub> (
+
+( σ<sub>Ficha_Medica.Rut_Veterinario = '14.890.123-4'</sub>(Ficha_Medica) ⋈<sub>Ficha_Medica.N_Cita = Cita.N_Cita</sub> Cita )
+
+⋈<sub>Cita.ID_Mascota = Mascota.ID_Mascota</sub> Mascota )
+
+| **Fecha_Registro** | **Mascota** | **Diagnóstico** | **Tratamiento** |
+|---|---|---|---|
+| 2026-10-10 | Max | Dermatitis alérgica por pulgas | Antiparasitario externo y baño medicinal |
+| 2026-10-10 | Luna | Control sano y calendario de inmunización | Vacuna y desparasitación interna |
+
+#### Q7. Productos con stock bajo o próximos a vencer
+
+**Proceso / RF / regla:** P4. Inventario y abastecimiento · RF-06 · RN-10, RN-11
+
+**Pregunta:** ¿Qué productos tienen 20 unidades o menos o vencen dentro de 60 días (consulta hecha el 10/10/2026, es decir, hasta el 09/12/2026)?
+
+**Expresión:**
+
+π<sub>ID_Producto, Nombre_Producto, Stock, Fecha_Vencimiento</sub> (
+
+σ<sub>Stock ≤ 20 ∨ Fecha_Vencimiento ≤ '2026-12-09'</sub>(Producto) )
+
+*Los umbrales (20 unidades y 60 días) son los mismos de la vista v_stock_critico de la Solemne 2. Bravecto aparece por vencimiento y el shampoo por stock y por estar vencido. Se controla un vencimiento por producto (RN-11).*
+
+| **ID_Producto** | **Producto** | **Stock** | **Fecha_Vencimiento** |
+|---|---|---|---|
+| 1 | Antiparasitario Bravecto 20-40kg | 25 | 2026-11-30 |
+| 3 | Shampoo Antialérgico Clorhexidina 250ml | 15 | 2026-08-20 |
+
+#### Q8. Abastecimiento por proveedor
+
+**Proceso / RF / regla:** P4. Inventario y abastecimiento · RF-08 · RN-15
+
+**Pregunta:** ¿Qué entradas de inventario se registraron, de qué producto y de qué proveedor?
+
+**Expresión:**
+
+π<sub>Proveedor.Nombre_Proveedor, Producto.Nombre_Producto, Inventario.Cantidad, Inventario.Fecha_Movimiento</sub> (
+
+( σ<sub>Inventario.Tipo_Movimiento = 'entrada'</sub>(Inventario) ⋈<sub>Inventario.ID_Producto = Producto.ID_Producto</sub> Producto )
+
+⋈<sub>Inventario.Rut_Proveedor = Proveedor.Rut_Proveedor</sub> Proveedor )
+
+*La salida del 10/10/2026 no aparece: no es una entrada y no tiene proveedor.*
+
+| **Proveedor** | **Producto** | **Cantidad** | **Fecha_Movimiento** |
+|---|---|---|---|
+| Distribuidora FarmaVet SpA | Antiparasitario Bravecto 20-40kg | 30 | 2026-10-01 09:30 |
+| Nutrición Animal Pro Ltda. | Alimento Premium Adulto 15kg | 50 | 2026-10-02 11:00 |
+
+#### Q9. Ventas de un período con sus productos
+
+**Proceso / RF / regla:** P5. Ventas y pagos · RF-07 · RN-13
+
+**Pregunta:** ¿Qué productos se vendieron en octubre de 2026, en qué cantidad y con qué subtotal y total de venta?
+
+**Expresión:**
+
+π<sub>Venta.ID_Venta, Venta.Fecha_Pago, Producto.Nombre_Producto, Detalle_Venta.Cantidad, Detalle_Venta.Subtotal, Venta.Monto_Venta</sub> (
+
+( σ<sub>Venta.Fecha_Pago ≥ '2026-10-01' ∧ Venta.Fecha_Pago ≤ '2026-10-31'</sub>(Venta)
+
+⋈<sub>Venta.ID_Venta = Detalle_Venta.ID_Venta</sub> Detalle_Venta )
+
+⋈<sub>Detalle_Venta.ID_Producto = Producto.ID_Producto</sub> Producto )
+
+*Monto_Venta incluye también las prestaciones de la venta; por eso es mayor que el subtotal del producto.*
+
+| **ID_Venta** | **Fecha_Pago** | **Producto** | **Cant.** | **Subtotal** | **Monto_Venta** |
+|---|---|---|---|---|---|
+| 1 | 2026-10-10 | Antiparasitario Bravecto 20-40kg | 1 | 32.000 | 52.000 |
+| 2 | 2026-10-10 | Shampoo Antialérgico Clorhexidina 250ml | 1 | 12.500 | 30.500 |
+| 3 | 2026-10-11 | Alimento Premium Adulto 15kg | 1 | 48.990 | 93.990 |
+
+#### Q10. Conciliación del monto de cada venta
+
+**Proceso / RF / regla:** P5. Ventas y pagos · RF-07 · RN-13
+
+**Pregunta:** ¿Hay ventas cuyo Monto_Venta no coincide con la suma de sus líneas de productos y prestaciones?
+
+**Expresión:**
+
+TP ← ρ<sub>TP(ID_Venta, SP)</sub>( <sub>ID_Venta</sub>γ<sub>SUM(Subtotal)</sub>(Detalle_Venta) )
+
+TS ← ρ<sub>TS(ID_Venta, SS)</sub>( <sub>ID_Venta</sub>γ<sub>SUM(Subtotal)</sub>(Detalle_Prestacion) )
+
+π<sub>Venta.ID_Venta, Venta.Monto_Venta, TP.SP, TS.SS</sub> ( σ<sub>Venta.Monto_Venta ≠ TP.SP + TS.SS</sub> (
+
+( Venta ⋈<sub>Venta.ID_Venta = TP.ID_Venta</sub> TP ) ⋈<sub>Venta.ID_Venta = TS.ID_Venta</sub> TS ) )
+
+*Resultado esperado: vacío. Con los datos de prueba toda venta tiene líneas de ambos tipos; para ventas con un solo tipo se usa la reunión externa izquierda (⟕) y se toma 0 como suma faltante.*
+
+| **Resultado** |
+|---|
+| Relación vacía: las tres ventas cuadran (52.000 = 32.000 + 20.000; 30.500 = 12.500 + 18.000; 93.990 = 48.990 + 45.000). |
+
+#### Q11. Catálogo único de precios
+
+**Proceso / RF / regla:** P6. Administración · RF-09 · RN-14
+
+**Pregunta:** ¿Cuál es el precio vigente de cada producto y prestación, en una sola lista?
+
+**Expresión:**
+
+ρ<sub>(Tipo, Codigo, Nombre, Precio)</sub>( π<sub>'Producto', ID_Producto, Nombre_Producto, Precio_Unitario</sub>(Producto) )
+
+∪ ρ<sub>(Tipo, Codigo, Nombre, Precio)</sub>( π<sub>'Prestacion', ID_Prestacion, Nombre_Prestacion, Precio</sub>(Prestacion) )
+
+*La unión exige relaciones compatibles: ρ renombra los atributos y la proyección extendida agrega la constante Tipo.*
+
+| **Tipo** | **Código** | **Nombre** | **Precio** |
+|---|---|---|---|
+| Producto | 1 | Antiparasitario Bravecto 20-40kg | 32.000 |
+| Producto | 2 | Alimento Premium Adulto 15kg | 48.990 |
+| Producto | 3 | Shampoo Antialérgico Clorhexidina 250ml | 12.500 |
+| Prestacion | 1 | Consulta Médica General | 20.000 |
+| Prestacion | 2 | Vacunación Séxtuple Canina | 18.000 |
+| Prestacion | 3 | Profilaxis Dental Canina | 45.000 |
+
+#### Q12. Ingresos por prestación
+
+**Proceso / RF / regla:** P6. Administración · RF-07, RF-10 · RN-14
+
+**Pregunta:** ¿Cuánto ingresó cada prestación clínica, ordenado de mayor a menor?
+
+**Expresión:**
+
+τ<sub>Ingresos ↓</sub> ( <sub>Prestacion.ID_Prestacion, Prestacion.Nombre_Prestacion</sub>γ<sub>SUM(Detalle_Prestacion.Subtotal) → Ingresos</sub> (
+
+Detalle_Prestacion ⋈<sub>Detalle_Prestacion.ID_Prestacion = Prestacion.ID_Prestacion</sub> Prestacion ) )
+
+*Se suman los subtotales cobrados (Precio_Aplicado), no el precio vigente, para no alterar la historia si el precio cambia.*
+
+| **ID_Prestacion** | **Prestación** | **Ingresos** |
+|---|---|---|
+| 3 | Profilaxis Dental Canina | 45.000 |
+| 1 | Consulta Médica General | 20.000 |
+| 2 | Vacunación Séxtuple Canina | 18.000 |
+
+#### Q13. Historial de compras de un cliente
+
+**Proceso / RF / regla:** P5. Ventas y pagos · RF-01, RF-07 · RN-13
+
+**Pregunta:** ¿Qué compras ha realizado el cliente 15.420.311-8, con su fecha, monto y forma de pago?
+
+**Expresión:**
+
+π<sub>Cliente.Nombre, Venta.ID_Venta, Venta.Fecha_Pago, Venta.Monto_Venta, Venta.Forma_Pago</sub> (
+
+σ<sub>Cliente.Rut_Cliente = '15.420.311-8'</sub>(Cliente) ⋈<sub>Cliente.Rut_Cliente = Venta.Rut_Cliente</sub> Venta )
+
+*Las ventas sin cliente (Venta.Rut_Cliente nulo, ON DELETE SET NULL) no participan en la reunión.*
+
+| **Cliente** | **ID_Venta** | **Fecha_Pago** | **Monto_Venta** | **Forma_Pago** |
+|---|---|---|---|---|
+| Carlos Mendoza Silva | 1 | 2026-10-10 | 52.000 | Tarjeta Débito |

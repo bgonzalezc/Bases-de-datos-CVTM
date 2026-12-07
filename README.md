@@ -1,125 +1,144 @@
-# CVTM – Base de Datos: Centro Veterinario y Tienda de Mascotas
-Implementación en **MySQL 8.0** de la base de datos `veterinaria_db` para un centro veterinario con tienda de mascotas (CVTM).
-Proyecto del ramo **Bases de Datos**, Facultad de Ingeniería, Universidad San Sebastián, Bellavista, Chile.
+# CVTM – Base de datos del Centro Veterinario y Tienda de Mascotas
+
+Implementación en **MySQL 8.0** de la base de datos `veterinaria_db` para un centro veterinario con tienda de mascotas (CVTM). Proyecto del ramo **ICIF F004 Bases de Datos**, Facultad de Ingeniería, Universidad San Sebastián, Bellavista, Chile.
+
+Este repositorio corresponde a la **versión final del proyecto (Solemne 3)**: los scripts y la documentación siguen la Solemne 1 corregida y la Solemne 2 corregida, compiladas en el compendio de la Solemne 3.
+
 ## Integrantes
+
 - Bastian Aguilar Araya
-- Nicolas Cifuentes Westhoff
+- Nicolás Cifuentes Westhoff
 - Benjamín González
 - Neil Osorio Morán
-- Eydan Seguel Perez
+- Eydan Seguel Pérez
+
 ## Qué incluye
-- **14 tablas** para gestionar clientes, mascotas, responsables, veterinarios, citas, fichas médicas, prestaciones, productos, inventario y ventas.
-- **16 claves foráneas** con reglas `ON UPDATE CASCADE` y `ON DELETE RESTRICT` / `SET NULL`, según corresponda.
-- **15 restricciones CHECK** para validar los datos.
-- **2 restricciones UNIQUE** para evitar duplicaciones específicas.
-- Valores por defecto para `Cita.Estado` y `Producto.Stock`.
-- Diccionario de datos con la descripción de cada tabla.
-- Datos de prueba: **3 registros por tabla (42 en total)**.
-- Consultas de verificación y 23 pruebas de restricciones (P1 a P23).
-## Estructura del proyecto
+
+- **14 tablas**: Cliente, Veterinario, Cajero, Proveedor, Mascota, Historial_Responsable, Prestacion, Producto, Cita, Ficha_Medica, Venta, Inventario, Detalle_Venta y Detalle_Prestacion.
+- **Restricciones**: 14 PRIMARY KEY, 16 FOREIGN KEY (`ON UPDATE CASCADE` y `ON DELETE RESTRICT` / `SET NULL`), 15 CHECK y 2 UNIQUE, más valores DEFAULT en `Cita.Estado` y `Producto.Stock`.
+- **Datos de prueba**: 3 filas por tabla (42 en total).
+- **Pruebas**: P1 a P26 de restricciones, transacciones (F.1 y F.2), concurrencia y MVCC (H.1 y H.2), índices con EXPLAIN (I.1 a I.3) y privilegios (SEG1 a SEG8).
+- **SQL avanzado**: CTE, CTE recursivas, 3 vistas, una vista materializada emulada con refresco diario y funciones de ventana.
+- **Seguridad**: 7 roles con mínimo privilegio y usuarios con clave que expira en el primer inicio de sesión.
+
+## Estructura del repositorio
+
 ```text
 .
 ├── README.md
 ├── run_all.sh
-├── docs/
-│   └── diccionario_datos.md
-└── sql/
-    ├── 01_crear_tablas.sql
-    ├── 02_restricciones.sql
-    ├── 03_datos_prueba.sql
-    ├── 04_consultas_verificacion.sql
-    └── 05_pruebas_restricciones.sql
+├── sql/
+│   ├── 01_ddl_tablas.sql
+│   ├── 02_ddl_restricciones.sql
+│   ├── 03_datos_prueba.sql
+│   ├── 04_consultas_verificacion.sql
+│   ├── 05_pruebas_restricciones.sql
+│   ├── 06_sql_avanzado.sql
+│   ├── 07_seguridad.sql
+│   ├── 08_transacciones_concurrencia.sql
+│   ├── 09_indices_explain.sql
+│   └── migraciones/
+│       ├── V008__agregar_observacion_venta.sql
+│       └── V008__revertir.sql
+└── docs/
+    ├── 01_introduccion_y_diagnostico.md
+    ├── 02_requerimientos.md
+    ├── 03_actores_procesos_reglas_datos.md
+    ├── 04_modelo_conceptual.md
+    ├── 05_modelo_logico_y_normalizacion.md
+    ├── 06_algebra_relacional.md
+    ├── 07_anexos.md
+    ├── 08_modelo_fisico_y_diccionario.md
+    ├── figuras/
+    └── entregas/
+        ├── Solemne1_Corregida_CVTM.docx
+        ├── Solemne2_Corregida_CVTM.docx
+        ├── Solemne3_Compendio_CVTM.docx
+        └── Solemne3_Compendio_CVTM.pdf
+```
 
-Descripción de los scripts
+## Scripts SQL
 
-Archivo	Descripción
-01_crear_tablas.sql	Crea la base de datos, las 14 tablas y sus claves primarias.
-02_restricciones.sql	Agrega claves foráneas, restricciones UNIQUE, CHECK y valores DEFAULT.
-03_datos_prueba.sql	Inserta 3 registros por tabla para probar el funcionamiento de la base de datos.
-04_consultas_verificacion.sql	Ejecuta consultas JOIN para comprobar las relaciones entre tablas.
-05_pruebas_restricciones.sql	Contiene 23 pruebas diseñadas para comprobar que las restricciones impidan operaciones inválidas.
+| Archivo | Contenido | Base sobre la que se ejecuta |
+|---|---|---|
+| `01_ddl_tablas.sql` | Parte A: crea `veterinaria_db` y las 14 tablas con sus llaves primarias. | Vacía |
+| `02_ddl_restricciones.sql` | Parte B: llaves foráneas, UNIQUE, CHECK y DEFAULT. | Después de 01 |
+| `03_datos_prueba.sql` | Lote base: 3 filas por tabla, en orden de dependencias. | Después de 02 |
+| `04_consultas_verificacion.sql` | Verificación del servidor (`VERSION`, `DESCRIBE`), conteo de restricciones, 3 consultas de comprobación y los 10 reportes de gestión. | Con 03 |
+| `05_pruebas_restricciones.sql` | Datos propios y pruebas P1 a P26 que deben fallar; DEFAULT, limitaciones L1 a L3 y acciones referenciales. | Recién creada con 01 y 02 |
+| `06_sql_avanzado.sql` | CTE, CTE recursivas, vistas `v_agenda_clinica`, `v_venta_resumen` y `v_stock_critico`, vista materializada emulada (`veterinaria_dw.mv_ingresos_mensuales`), consultas OLTP/OLAP y funciones de ventana. | Con 03 |
+| `07_seguridad.sql` | Roles, privilegios por tabla y por columna, usuarios y pruebas SEG1 a SEG8 (comentadas, se ejecutan con cada usuario). | Después de 06 |
+| `08_transacciones_concurrencia.sql` | F.1 venta en una transacción con `SAVEPOINT` y `FOR UPDATE`; F.2 `ROLLBACK`; H.1 REPEATABLE READ y MVCC; H.2 READ COMMITTED (dos conexiones). | Con los datos de 05 |
+| `09_indices_explain.sql` | EXPLAIN antes y después de crear `idx_producto_nombre`; índices compuesto y cubriente propuestos. | Con los datos de 05 |
+| `migraciones/V008__*.sql` | Ejemplo de migración con su script inverso. | Cualquiera, con respaldo previo |
 
-Cómo ejecutar el proyecto
+## Cómo ejecutar
 
-Requisitos
+### Requisitos
 
-* MySQL 8.0.
-* MySQL Workbench o cliente de consola mysql.
-* Git (opcional, para clonar el repositorio).
+- MySQL 8.0 con el programador de eventos disponible (lo activa `06_sql_avanzado.sql`).
+- MySQL Workbench o el cliente de consola `mysql`.
 
-Clonar el repositorio
+### Base completa (Linux o macOS)
 
-git clone https://github.com/bgonzalezc/Bases-de-datos-CVTM.git
-cd Bases-de-datos-CVTM
-
-Ejecución automática
-
-En Linux o macOS:
-
+```bash
 ./run_all.sh root
+```
 
-El script run_all.sh ejecuta los archivos 01, 02 y 03 en orden. No ejecuta las consultas de verificación ni las pruebas de restricciones.
+Ejecuta 01, 02, 03, 06 y 07. En Windows, abrir los mismos archivos en MySQL Workbench en ese orden.
 
-Ejecución manual
+### Paso a paso
 
-Los scripts deben ejecutarse en el siguiente orden:
+| Paso | Archivo | Resultado esperado |
+|---|---|---|
+| 1 | `01_ddl_tablas.sql` | `SHOW TABLES;` muestra las 14 tablas. |
+| 2 | `02_ddl_restricciones.sql` | 15 CHECK, 16 FOREIGN KEY, 14 PRIMARY KEY y 2 UNIQUE. |
+| 3 | `03_datos_prueba.sql` | Cada tabla tiene 3 filas. |
+| 4 | `04_consultas_verificacion.sql` | Cada reporte devuelve las filas mostradas en el informe. |
+| 5 | `06_sql_avanzado.sql` | Vistas y vista materializada creadas. |
+| 6 | `07_seguridad.sql` | Roles y usuarios creados. |
 
-Paso	Archivo	Resultado esperado
-1	sql/01_crear_tablas.sql	Creación de las 14 tablas.
-2	sql/02_restricciones.sql	Creación de claves foráneas y restricciones.
-3	sql/03_datos_prueba.sql	Inserción de 42 registros de prueba.
-4	sql/04_consultas_verificacion.sql	Visualización de relaciones mediante consultas JOIN.
+### Pruebas sobre una base recién creada
 
-Verificar las restricciones
+`05`, `08` y `09` usan sus propios datos, así que **no** se ejecutan sobre la base del paso 3:
 
-Para consultar la cantidad de restricciones registradas en la base de datos:
+1. `DROP DATABASE IF EXISTS veterinaria_db;`
+2. Ejecutar `01_ddl_tablas.sql` y `02_ddl_restricciones.sql`.
+3. Ejecutar `05_pruebas_restricciones.sql` **sentencia por sentencia** (el primer error detiene un script completo).
+4. Ejecutar `08_transacciones_concurrencia.sql` (las pruebas H usan dos conexiones) y `09_indices_explain.sql`.
 
-SELECT CONSTRAINT_TYPE, COUNT(*)
-FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
-WHERE TABLE_SCHEMA = 'veterinaria_db'
-GROUP BY CONSTRAINT_TYPE;
+Códigos de error esperados: 1452 (llave foránea inexistente), 1451 (RESTRICT al borrar), 1062 (UNIQUE duplicado), 3819 (CHECK), 1048 y 1364 (NOT NULL), 1142 y 1143 (privilegio denegado sobre tabla o columna).
 
-Parte C: pruebas de restricciones
+## Respaldos y recuperación
 
-El archivo sql/05_pruebas_restricciones.sql contiene 23 pruebas (P1 a P23) destinadas a comprobar que las restricciones de integridad funcionen correctamente.
+Política propuesta para el CVTM (Solemne 2, sección XIII.G); se ejecuta en la terminal, no en Workbench:
 
-Importante: este archivo utiliza sus propios datos de prueba. Por lo tanto, no debe ejecutarse sobre la base de datos que ya contiene los registros del paso 3.
+```bash
+# Respaldo completo diario (02:30)
+mysqldump -u usr_respaldo -p --single-transaction --routines --events --triggers \
+          --databases veterinaria_db veterinaria_dw > cvtm_AAAA-MM-DD.sql
 
-Para ejecutarlo:
+# Recuperación completa en un servidor nuevo o vacío
+mysql -u root -p < cvtm_AAAA-MM-DD.sql
 
-* Recrear la base de datos.
-* Ejecutar 01_crear_tablas.sql.
-* Ejecutar 02_restricciones.sql.
-* Ejecutar 05_pruebas_restricciones.sql sentencia por sentencia.
+# Recuperación hasta un instante: restaurar el respaldo y reaplicar el binlog
+mysqlbinlog --start-datetime="AAAA-MM-DD 02:30:00" --stop-datetime="AAAA-MM-DD HH:MM:SS" \
+            binlog.000012 | mysql -u root -p
+```
 
-Las operaciones inválidas deben producir errores de MySQL. Entre los códigos esperados se encuentran:
+Pasos de una recuperación: detener la aplicación, restaurar el último respaldo completo, reaplicar el binlog hasta justo antes del error, verificar conteos y huérfanos, reactivar la aplicación y anotar el incidente en la bitácora.
 
-* 1452: incumplimiento de clave foránea al insertar.
-* 1451: incumplimiento de RESTRICT al eliminar.
-* 1062: duplicación de un valor UNIQUE.
-* 3819: incumplimiento de una restricción CHECK.
-* 1048 y 1364: problemas relacionados con valores NOT NULL.
+## Documentación
 
-Reiniciar la base de datos
+- `docs/01` a `docs/07`: Solemne 1 corregida en Markdown (diagnóstico, requerimientos, actores, procesos y reglas, modelo conceptual con 14 casos de uso extendidos, modelo lógico y normalización hasta 3FN, álgebra relacional y anexos).
+- `docs/08`: modelo físico y diccionario de datos (Solemne 2, sección VI).
+- `docs/figuras/`: diagramas de casos de uso, clases UML, entidad-relación y Crow's Foot.
+- `docs/entregas/`: Solemne 1 corregida, Solemne 2 corregida y el compendio de la Solemne 3 (Word y PDF, con índice).
 
-Para repetir una ejecución desde cero:
+## Limitaciones conocidas
 
-DROP DATABASE IF EXISTS veterinaria_db;
+- No se verifica automáticamente que `Subtotal = Cantidad × Precio`.
+- `Producto.Stock` no se actualiza solo con los movimientos de `Inventario` (la transacción F.1 lo hace explícitamente).
+- La base no exige que la ficha la firme el mismo veterinario que atendió la cita.
 
-Después, volver a ejecutar los scripts desde el paso 1.
-
-Limitaciones conocidas del modelo
-
-* No se verifica automáticamente que Subtotal = Cantidad × Precio.
-* El campo Producto.Stock no se actualiza automáticamente mediante los movimientos registrados en Inventario.
-* La ficha médica no exige que el veterinario que la registra sea el mismo que atendió la cita.
-* La validación de colisiones horarias solo detecta citas que comienzan exactamente a la misma hora; no considera traslapes según la duración.
-* La restricción UNIQUE de N_Cita permite como máximo una ficha médica por cita, pero no obliga a que todas las citas tengan una ficha.
-
-Estas funcionalidades podrían implementarse mediante triggers o restricciones adicionales y se consideran posibles mejoras futuras.
-
-Documentación
-
-El detalle de cada tabla, sus atributos, tipos de datos, claves, nulidad y descripción se encuentra en:
-
-docs/diccionario_datos.md⁠￼
+Estas reglas se aplican en la capa de lógica de negocio (Solemne 2, sección XIII.E).
