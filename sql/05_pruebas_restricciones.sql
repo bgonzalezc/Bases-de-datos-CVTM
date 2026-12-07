@@ -1,5 +1,5 @@
 -- CVTM | Parte C: datos de prueba y pruebas de restricciones | MySQL 8.0
--- Ejecutar sentencia por sentencia: las pruebas P1 a P23 deben fallar y,
+-- Ejecutar sentencia por sentencia: las pruebas P1 a P26 deben fallar y,
 -- si se ejecutan como script completo, el primer error detiene la ejecucion.
 -- Requiere la base creada con la Parte A y la Parte B, recien recreada.
 USE veterinaria_db;
@@ -150,6 +150,17 @@ INSERT INTO Detalle_Prestacion VALUES (100,2,1,20000,-1);
 INSERT INTO Mascota (Nombre,Rut_Cliente) VALUES (NULL,'11111111-1');
 -- P23 (esperado: ERROR 1364)
 INSERT INTO Mascota (Especie,Rut_Cliente) VALUES ('Canino','11111111-1');
+
+-- Historial_Responsable
+-- P24 fk_hist_mascota: mascota inexistente (esperado: ERROR 1452)
+INSERT INTO Historial_Responsable (ID_Mascota, Rut_Cliente, Fecha_Inicio, Fecha_Fin)
+VALUES (999, '11111111-1', '2026-01-01', NULL);
+-- P25 fk_hist_cliente: cliente inexistente (esperado: ERROR 1452)
+INSERT INTO Historial_Responsable (ID_Mascota, Rut_Cliente, Fecha_Inicio, Fecha_Fin)
+VALUES (1, '99999999-9', '2026-01-01', NULL);
+-- P26 chk_hist_fechas: Fecha_Fin anterior a Fecha_Inicio (esperado: ERROR 3819)
+INSERT INTO Historial_Responsable (ID_Mascota, Rut_Cliente, Fecha_Inicio, Fecha_Fin)
+VALUES (2, '22222222-2', '2026-05-10', '2026-05-01');
 
 -- paso 4:
 INSERT INTO Cita (Fecha_Hora,ID_Mascota,Rut_Veterinario) VALUES ('2026-10-26 15:00:00',2,'15222222-2');

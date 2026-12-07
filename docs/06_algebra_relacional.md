@@ -133,8 +133,8 @@ Ficha_Medica
 ---
 ### Proceso RF-06: Gestión de Productos
 
-#### 14. Listar productos con stock bajo (menos de 10 unidades)
-σ Stock < 10 (
+#### 14. Listar productos con stock bajo (20 unidades o menos)
+σ Stock ≤ 20 (
 π ID_Producto, Nombre_Producto, Stock, Precio_Unitario (Producto)
 )
 
@@ -143,8 +143,8 @@ Ficha_Medica
 Producto ⋈ (Rut_Proveedor=Rut_Proveedor) Proveedor
 )
 
-#### 16. Listar productos vencidos o por vencer (en los próximos 30 días)
-σ Fecha_Vencimiento ≤ TODAY() + 30 (
+#### 16. Listar productos vencidos o por vencer (en los próximos 60 días)
+σ Fecha_Vencimiento ≤ TODAY() + 60 (
 π ID_Producto, Nombre_Producto, Fecha_Vencimiento, Stock (Producto)
 )
 
@@ -299,10 +299,10 @@ Todas estas consultas de álgebra relacional pueden ser convertidas directamente
 SELECT Nombre, Especialidad FROM Veterinario;
 Álgebra Relacional:
 
-σ Stock < 10 (Producto)
+σ Stock ≤ 20 (Producto)
 SQL:
 
-SELECT * FROM Producto WHERE Stock < 10;
+SELECT * FROM Producto WHERE Stock <= 20;
 Álgebra Relacional:
 
 Cita ⋈ (ID_Mascota=ID_Mascota) Mascota
