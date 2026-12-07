@@ -10,11 +10,11 @@
 
 | **Integrante** | **Afiliación** | **Correo** |
 |---|---|---|
-| Bastian Aguilar Araya | Facultad de Ingeniería, Universidad San Sebastián, Bellavista, Chile | baguilara2@correo.uss.cl |
-| Nicolás Cifuentes Westhoff | Facultad de Ingeniería, Universidad San Sebastián, Bellavista, Chile | ncifuentesw@correo.uss.cl |
+| Bastian Aguilar Araya | Facultad de Ingeniería, Universidad San Sebastián, Bellavista, Chile | — |
+| Nicolás Cifuentes Westhoff | Facultad de Ingeniería, Universidad San Sebastián, Bellavista, Chile | — |
 | Benjamín González | Facultad de Ingeniería, Universidad San Sebastián, Bellavista, Chile | bgonzalezc10@correo.uss.cl |
-| Neil Osorio Morán | Facultad de Ingeniería, Universidad San Sebastián, Bellavista, Chile | nosoriom@correo.uss.cl |
-| Eydan Seguel Pérez | Facultad de Ingeniería, Universidad San Sebastián, Bellavista, Chile | eseguelp1@correo.uss.cl |
+| Neil Osorio Morán | Facultad de Ingeniería, Universidad San Sebastián, Bellavista, Chile | — |
+| Eydan Seguel Pérez | Facultad de Ingeniería, Universidad San Sebastián, Bellavista, Chile | — |
 
 **Resumen—** Este informe presenta la versión corregida de la Solemne 1 del proyecto CVTM. Parte de la descripción del negocio y del diagnóstico del manejo actual en planillas, define 10 requerimientos funcionales con criterio de aceptación y 5 no funcionales con meta medible, identifica seis actores y seis procesos, y formaliza 16 reglas de negocio indicando si se aplican en el DDL o en la capa de lógica. Con esa base se construyen los 14 casos de uso extendidos, el diagrama de clases UML, el modelo entidad-relación con entidades fuertes y débiles y el modelo relacional Crow's Foot de 14 tablas con llaves primarias, alternativas y foráneas y cardinalidades mínimas y máximas. El esquema se normaliza desde la planilla original hasta la tercera forma normal mostrando las dependencias funcionales, y cada proceso se respalda con al menos una consulta de álgebra relacional cuyo resultado se verificó sobre los datos de prueba de la Solemne 2. Se agregan el anexo de integración con SuperTienda, la bitácora unificada y la declaración de uso de LLM.
 

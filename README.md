@@ -109,6 +109,8 @@ Ejecuta 01, 02, 03, 06 y 07. En Windows, abrir los mismos archivos en MySQL Work
 
 Códigos de error esperados: 1452 (llave foránea inexistente), 1451 (RESTRICT al borrar), 1062 (UNIQUE duplicado), 3819 (CHECK), 1048 y 1364 (NOT NULL), 1142 y 1143 (privilegio denegado sobre tabla o columna).
 
+**Verificación (07/12/2026, MySQL 8.0.46):** los scripts 01 a 09 se ejecutaron en bases de prueba recién creadas. 01, 02, 03, 04, 06, 07 y 09 terminan sin errores. En 05, las 26 pruebas P1–P26, L4 y C1 (antes de cancelar) dan el error esperado; CASCADE y SET NULL propagan los cambios. En 08, F.1 deja el stock en 28, F.2 vuelve a 28 tras el ROLLBACK, H.1 (REPEATABLE READ) sigue leyendo 28 y H.2 (READ COMMITTED) lee 29.
+
 ## Respaldos y recuperación
 
 Política propuesta para el CVTM (Solemne 2, sección XIII.G); se ejecuta en la terminal, no en Workbench:
