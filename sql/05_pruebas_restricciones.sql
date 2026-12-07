@@ -127,7 +127,7 @@ INSERT INTO Producto (Nombre_Producto,Precio_Unitario,Stock) VALUES ('Test',-1,5
 INSERT INTO Producto (Nombre_Producto,Precio_Unitario,Stock) VALUES ('Test',1000,-1);
 -- P13 chk_cita_estado
 INSERT INTO Cita (Fecha_Hora,Estado,ID_Mascota,Rut_Veterinario)
-VALUES ('2026-10-25 10:00:00','en_revision',1,'15111111-1');
+VALUES ('2026-10-25 10:00:00','anulada',1,'15111111-1');
 -- P14 chk_venta_monto
 INSERT INTO Venta (Fecha_Pago,Monto_Venta,Rut_Cajero) VALUES ('2026-10-22',-1,'16111111-1');
 -- P15 chk_inventario_tipo
@@ -187,11 +187,25 @@ SELECT Stock FROM Producto WHERE ID_Producto = 3;
 INSERT INTO Cita (Fecha_Hora,Estado,ID_Mascota,Rut_Veterinario)
 VALUES ('2026-10-20 10:00:00','pendiente',3,'15111111-1');
 
+-- C1: una cita cancelada libera el bloque de horario.
+-- Antes de cancelar, la segunda cita en el mismo horario da ERROR 1062;
+-- despues de cancelar, Bloque_Activo queda en NULL y la insercion se acepta.
+SELECT N_Cita, Fecha_Hora, Estado, Rut_Veterinario, Bloque_Activo FROM Cita WHERE N_Cita = 3;
+INSERT INTO Cita (Fecha_Hora,Estado,ID_Mascota,Rut_Veterinario)
+VALUES ('2026-10-21 09:00:00','pendiente',2,'15111111-1');
+UPDATE Cita SET Estado = 'cancelada' WHERE N_Cita = 3;
+SELECT N_Cita, Fecha_Hora, Estado, Rut_Veterinario, Bloque_Activo FROM Cita WHERE N_Cita = 3;
+INSERT INTO Cita (Fecha_Hora,Estado,ID_Mascota,Rut_Veterinario)
+VALUES ('2026-10-21 09:00:00','pendiente',2,'15111111-1');
+SELECT N_Cita, Fecha_Hora, Estado, Rut_Veterinario, Bloque_Activo FROM Cita
+WHERE Fecha_Hora = '2026-10-21 09:00:00';
+
 -- Paso 6 
 -- Paso 6.1 ON UPDATE CASCADE
 SELECT Nombre, Rut_Cliente FROM Mascota;
 SELECT ID_Venta, Rut_Cliente FROM Venta;
 UPDATE Cliente SET Rut_Cliente = '11111111-9' WHERE Rut_Cliente = '11111111-1';
+SELECT Nombre, Rut_Cliente FROM Mascota;
 -- 6.2 ON DELETE SET NULL (cliente)
 -- El SELECT siguiente muestra el resultado del 6.1 y el estado 'antes' del 6.2
 SELECT ID_Venta, Rut_Cliente FROM Venta;
