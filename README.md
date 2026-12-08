@@ -1,6 +1,6 @@
 # CVTM – Base de datos del Centro Veterinario y Tienda de Mascotas
 
-[![Pruebas SQL](https://github.com/bgonzalezc/bases-de-datos-cvtm/actions/workflows/pruebas.yml/badge.svg)](https://github.com/bgonzalezc/bases-de-datos-cvtm/actions/workflows/pruebas.yml)
+[![Pruebas SQL](https://github.com/bgonzalezc/Bases-de-datos-CVTM/actions/workflows/pruebas.yml/badge.svg)](https://github.com/bgonzalezc/Bases-de-datos-CVTM/actions/workflows/pruebas.yml)
 
 Implementación en **MySQL 8.0** de la base de datos `veterinaria_db` para un centro veterinario con tienda de mascotas (CVTM). Proyecto del ramo **ICIF F004 Bases de Datos**, Facultad de Ingeniería, Universidad San Sebastián, Bellavista, Chile.
 
