@@ -1,5 +1,7 @@
 # CVTM – Base de datos del Centro Veterinario y Tienda de Mascotas
 
+[![Pruebas SQL](https://github.com/bgonzalezc/bases-de-datos-cvtm/actions/workflows/pruebas.yml/badge.svg)](https://github.com/bgonzalezc/bases-de-datos-cvtm/actions/workflows/pruebas.yml)
+
 Implementación en **MySQL 8.0** de la base de datos `veterinaria_db` para un centro veterinario con tienda de mascotas (CVTM). Proyecto del ramo **ICIF F004 Bases de Datos**, Facultad de Ingeniería, Universidad San Sebastián, Bellavista, Chile.
 
 Este repositorio corresponde a la **versión final del proyecto (Solemne 3)**: los scripts y la documentación siguen la Solemne 1 corregida y la Solemne 2 corregida, compiladas en el compendio de la Solemne 3.
@@ -33,6 +35,9 @@ Este repositorio corresponde a la **versión final del proyecto (Solemne 3)**: l
 .
 ├── README.md
 ├── run_all.sh
+├── .github/workflows/pruebas.yml
+├── ci/
+│   └── verificar.sh
 ├── sql/
 │   ├── 01_ddl_tablas.sql
 │   ├── 02_ddl_restricciones.sql
@@ -110,12 +115,23 @@ Ejecuta 01, 02, 03, 06 y 07. En Windows, abrir los mismos archivos en MySQL Work
 
 1. `DROP DATABASE IF EXISTS veterinaria_db;`
 2. Ejecutar `01_ddl_tablas.sql` y `02_ddl_restricciones.sql`.
-3. Ejecutar `05_pruebas_restricciones.sql` **sentencia por sentencia** (el primer error detiene un script completo).
+3. Ejecutar `05_pruebas_restricciones.sql` **sentencia por sentencia** (el primer error detiene un script completo) o con `mysql --force`, que sigue después de cada error.
 4. Ejecutar `08_transacciones_concurrencia.sql` (las pruebas H usan dos conexiones) y `09_indices_explain.sql`.
 
 Códigos de error esperados: 1452 (llave foránea inexistente), 1451 (RESTRICT al borrar), 1062 (UNIQUE duplicado), 3819 (CHECK), 1048 y 1364 (NOT NULL), 1142 y 1143 (privilegio denegado sobre tabla o columna).
 
 **Verificación (07/12/2026, MySQL 8.0.46):** los scripts 01 a 09 se ejecutaron en bases de prueba recién creadas. 01, 02, 03, 04, 06, 07 y 09 terminan sin errores. En 05, las 26 pruebas P1–P26, L4 y C1 (antes de cancelar) dan el error esperado; CASCADE y SET NULL propagan los cambios. En 08, F.1 deja el stock en 28, F.2 vuelve a 28 tras el ROLLBACK, H.1 (REPEATABLE READ) sigue leyendo 28 y H.2 (READ COMMITTED) lee 29.
+
+### Integración continua
+
+Cada push ejecuta [`ci/verificar.sh`](ci/verificar.sh) en GitHub Actions sobre un servidor MySQL 8.0 limpio:
+
+1. Crea la base completa (01, 02, 03, 04, 06 y 07) y comprueba que existan los 7 roles y los 6 usuarios.
+2. Aplica la migración V008 y la revierte.
+3. Recrea la base y ejecuta 05: exige que las 28 operaciones inválidas (P1–P26 y los dos choques de horario) sean rechazadas, y solo con los códigos esperados.
+4. Ejecuta 08 y 09.
+
+Para correrlo en local: `MYSQL="mysql -uroot -p" ./ci/verificar.sh` (sobre un servidor sin la base ni los roles creados).
 
 ## Respaldos y recuperación
 
