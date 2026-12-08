@@ -21,6 +21,12 @@ Este repositorio corresponde a la **versión final del proyecto (Solemne 3)**: l
 - **SQL avanzado**: CTE, CTE recursivas, 3 vistas, una vista materializada emulada con refresco diario y funciones de ventana.
 - **Seguridad**: 7 roles con mínimo privilegio y usuarios con clave que expira en el primer inicio de sesión.
 
+## Modelo de datos
+
+![Modelo físico de veterinaria_db en notación Crow's Foot](docs/figuras/fig_crowsfoot.png)
+
+*Modelo físico (notación Crow's Foot) con las 14 tablas, sus llaves y cardinalidades. Los diagramas de casos de uso, de clases y entidad-relación están en [`docs/figuras/`](docs/figuras/).*
+
 ## Estructura del repositorio
 
 ```text
